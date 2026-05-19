@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Мирний атом</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* НАДЕЖНЫЙ СТАБИЛЬНЫЙ ФОН ИЗ НАЧАЛЬНОЙ ВЕРСИИ */
+        body {
+            background: url("images/background.jpg") no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+        }
+
+        /* Затемнение фона для идеального контраста */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.78);
+            z-index: -1;
+        }
+
+        /* ТИТУЛЬНЫЙ ЛИСТ */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+            box-sizing: border-box;
+            animation: fadeInBlur 0.6s ease-out;
+        }
+
+        .welcome-card {
+            background: rgba(15, 20, 30, 0.75);
+            padding: 55px 40px;
+            border-radius: 24px;
+            max-width: 750px;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .welcome-card h1 {
+            font-size: 3.6rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ffffff 40%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-meta {
+            font-size: 1.15rem;
+            color: #cbd5e1;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 20px;
+        }
+
+        .welcome-meta strong {
+            color: #38bdf8;
+        }
+
+        .welcome-desc {
+            font-size: 1.1rem;
+            line-height: 1.65;
+            color: #94a3b8;
+            margin-bottom: 35px;
+        }
+
+        /* НЕОНОВАЯ КНОПКА С БЕГУЩИМ БЛИКОМ */
+        .enter-btn {
+            padding: 16px 45px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #000;
+            background-color: #38bdf8;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Световой блик, пробегающий по кнопке автоматически */
+        .enter-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            transform: skewX(-20deg);
+            animation: lightGlare 4s infinite ease-in-out;
+        }
+
+        @keyframes lightGlare {
+            0% { left: -150%; }
+            30% { left: 150%; }
+            100% { left: 150%; }
+        }
+
+        .enter-btn:hover {
+            background-color: #0ea5e9;
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.6);
+        }
+
+        /* ШАПКА ГЛАВНОЙ СТРАНИЦЫ (Скрыта изначально) */
+        #main-grid {
+            display: none;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 40px 20px 20px 20px;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-top: 0;
+        }
+
+        /* СЕТКА КАРТОЧЕК */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        /* КАРТОЧКИ */
+        .card {
+            background: rgba(25, 25, 25, 0.85);
+            padding: 25px 20px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        .card:hover {
+            transform: translateY(-3px) scale(1.02);
+            background: rgba(35, 35, 35, 0.95);
+            border-color: #38bdf8;
+            box-shadow: 0 8px 25px rgba(56, 189, 248, 0.25);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: #38bdf8;
+            font-size: 1.45rem;
+            margin-bottom: 8px;
+        }
+
+        .short {
+            opacity: 0.8;
+            margin-bottom: 0;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        /* СТИЛИ СТРАНИЦЫ С ПОДРОБНЫМ ТЕКСТОМ */
+        .page {
+            display: none; 
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 30px;
+            background: rgba(15, 15, 15, 0.95);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            line-height: 1.6;
+            box-sizing: border-box;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .page h1 {
+            color: #38bdf8;
+            margin-top: 0;
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .page p {
+            color: #cbd5e1;
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+        }
+
+        .page button {
+            margin-top: 25px;
+            padding: 12px 24px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background-color: #38bdf8;
+            color: #000;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            width: 100%;
+            max-width: 200px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .page button:hover {
+            background-color: #0ea5e9;
+            transform: translateY(-2px);
+        }
+
+        /* ВОДЯНОЙ ЗНАК */
+        .watermark {
+            position: fixed;
+            bottom: 10px;
+            right: 15px;
+            font-size: 11px;
+            color: white;
+            opacity: 0.2;
+            font-style: italic;
+            pointer-events: none;
+            z-index: 999;
+            white-space: nowrap;
+        }
+        
+        /* МОБИЛЬНАЯ АДАПТАЦИЯ */
+        @media (max-width: 600px) {
+            .welcome-card { padding: 35px 20px; margin: 10px; }
+            .welcome-card h1 { font-size: 2.2rem; }
+            .welcome-meta { font-size: 1rem; }
+            .welcome-desc { font-size: 1rem; margin-bottom: 30px; }
+            .enter-btn { padding: 14px 30px; font-size: 1.1rem; width: 100%; }
+
+            .hero { padding: 30px 15px 10px 15px; }
+            .hero h1 { font-size: 2rem; }
+            
+            .grid { padding: 15px; gap: 15px; }
+            .card { padding: 20px 15px; }
+            
+            .page { padding: 20px; margin: 20px 12px; }
+            .page h1 { font-size: 1.6rem; }
+            .page-img { max-height: 220px; }
+            .page button { max-width: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="welcome-screen" class="welcome-screen">
+    <div class="welcome-card">
+        <h1>Мирний атом</h1>
+        <div class="welcome-meta">
+            <strong>Тема проєкту:</strong> Історія, трагедії та майбутнє ядерної енергії<br>
+            <strong>Виконав студент:</strong> Солоп Денис Олександрович
+        </div>
+        <p class="welcome-desc">
+            Цей освітній ресурс створений для того, щоб розповісти про подвійну природу атомної енергії. Тут ви дізнаєтесь про великі наукові відкриття, секретні військові розробки, страшні уроки Хіросіми та Чорнобиля, а також про те, як приборканий атом служить людству сьогодні.
+        </p>
+        <button class="enter-btn" onclick="startProject()">Увійти на сайт</button>
+    </div>
+</div>
+
+<div id="main-grid">
+    <header class="hero">
+        <h1>Мирний атом</h1>
+        <p>Натисни на картку, щоб дізнатися більше</p>
+    </header>
+
+    <div class="grid">
+        <div class="card" onclick="openPage('page-atom')">
+            <h2>Атом</h2>
+            <p class="short">Основна частинка речовини, цеглинка Всесвіту</p>
+        </div>
+
+        <div class="card" onclick="openPage('page-nuclear')">
+            <h2>Ядерна енергія</h2>
+            <p class="short">Прихована сила, що вивільняється при поділі ядра</p>
+        </div>
+
+        <div class="card" onclick="openPage('page-oppenheimer')">
+            <h2>Оппенгеймер</h2>
+            <p class="short">Науковий геній, "батько атомної бомби"</p>
+        </div>
+
+        <div class="card" onclick="openPage('page-manhattan')">
+            <h2>Манхеттенський проєкт</h2>
+            <p class="short">Надсекретна гонка озброєнь під час війни</p>
+        </div>
+
+        <div class="card" onclick="openPage('page-chernobyl')">
+            <h2>Чорнобиль</h2>
+            <p class="short">Трагедія 1986 року, що змінила світ</p>
+        </div>
+
+        <div class="card" onclick="openPage('page-reactor')">
+            <h2>Ядерний реактор</h2>
+            <p class="short">Серце АЕС, де приборкують ланцюгову реакцію</p>
+        </div>
+
+        <div class="card" onclick="openPage('page-hiroshima')">
+            <h2>Хіросіма</h2>
+            <p class="short">Перше бойове застосування ядерної зброї</p>
+        </div>
+
+        <div class="card" onclick="openPage('page-nagasaki')">
+            <h2>Нагасакі</h2>
+            <p class="short">Другий атомний удар, кінець війни</p>
+        </div>
+    </div>
+</div>
+
+<div id="page-atom" class="page">
+    <img src="images/atom.jpg" alt="Атом" class="page-img" loading="lazy">
+    <h1>Що таке атом?</h1>
+    <p>Атом складається з позитивно зарядженого ядра (протони та нейтрони) і хмари негативно заряджених електронів навколо нього. Весь наш Всесвіт побудований з цих мікроскопічних цеглинок. Розуміння внутрішньої будови атома відкрило шлях до використання колосальної прихованої енергії.</p>
+    <button onclick="goBack()">Назад</button>
+</div>
+
+<div id="page-nuclear" class="page">
+    <img src="images/nuclear.jpg" alt="Ядерна енергія" class="page-img" loading="lazy">
+    <h1>Ядерна енергія</h1>
+    <p>Ядерна енергія — це потужна внутренна сила, що вивільняється при розщепленні важких атомних ядер (наприклад, урану) або при злитті легких ядер. При поділі одного грама урану виділяється стільки ж енергії, скільки при спалюванні кількох тонн вугілля або нафти.</p>
+    <button onclick="goBack()">Назад</button>
+</div>
+
+<div id="page-oppenheimer" class="page">
+    <img src="images/oppenheimer.jpg" alt="Роберт Оппенгеймер" class="page-img" loading="lazy">
+    <h1>Роберт Оппенгеймер</h1>
+    <p>Дж. Роберт Оппенгеймер — видатний американський фізик-теоретик, науковий керівник секретної Лос-Аламоської лабораторії. Його часто називають "батьком атомної бомби" за вирішальну роль у координації вчених під час створення першої в світі ядерної зброї.</p>
+    <button onclick="goBack()">Назад</button>
+</div>
+
+<div id="page-manhattan" class="page">
+    <img src="images/manhattan_project.jpg" alt="Манхеттенський проєкт" class="page-img" loading="lazy">
+    <h1>Манхеттенський проєкт</h1>
+    <p>Це кодова назва надсекретної програми США, Великої Британії та Канади з розробки ядерної зброї під час Другої світової війни. Проєкт об'єднав найкращі наукові уми планети та колосальні ресурси, назавжди змінивши військову історію людства.</p>
+    <button onclick="goBack()">Назад</button>
+</div>
+
+<div id="page-chernobyl" class="page">
+    <img src="images/chernobyl.jpg" alt="Чорнобиль" class="page-img" loading="lazy">
+    <h1>Чорнобильська катастрофа</h1>
+    <p>26 квітня 1986 року на Чорнобильській АЕС в Україні відбувся вибух четвертого енергоблоку. Це найбільша аварія в історії мирного атома, яка спричинила серйозне радіоактивне забруднення величезних територій і змусила людство кардинально переглянути стандарти безпеки.</p>
+    <button onclick="goBack()">Назад</button>
+</div>
+
+<div id="page-reactor" class="page">
+    <img src="images/reactor.jpg" alt="Ядерний реактор" class="page-img" loading="lazy">
+    <h1>Ядерний реактор</h1>
+    <p>Ядерний реактор — це складний пристрій, у якому под суворим контролем інженерів підтримується керована ланцюгова реакція поділу ядер. Виділене тепло перетворює воду на пару, яка обертає гігантські турбіни для виробництва чистої електроенергії.</p>
+    <button onclick="goBack()">Назад</button>
+</div>
+
+<div id="page-hiroshima" class="page">
+    <img src="images/hiroshima.jpg" alt="Хіросіма" class="page-img" loading="lazy">
+    <h1>Трагедія Хіросіми</h1>
+    <p>6 серпня 1945 року бомбардувальник США скинув першу в історії бойову атомну бомбу на японське місто Хіросіма. Жахливі руйнування та миттєва загибель десятків тисяч мирних жителів показали світові, яку страшну силу приховує в собі некероване розщеплення атома.</p>
+    <button onclick="goBack()">Назад</button>
+</div>
+
+<div id="page-nagasaki" class="page">
+    <img src="images/nagasaki.jpg" alt="Нагасакі" class="page-img" loading="lazy">
+    <h1>Бомбардування Нагасакі</h1>
+    <p>Через три дні після Хіросіми, 9 серпня 1945 року, друга атомна бомба була скинута на місто Нагасакі. Цей подвійний удар призвів до капітуляції Японії та закінчення Другої світової війни, водночас розпочавши епоху ядерного стримування та холодної війни.</p>
+    <button onclick="goBack()">Назад</button>
+</div>
+
+<div class="watermark">
+    Виконав студент: Солоп Денис Олександрович
+</div>
+
+<script>
+    // Функция для перехода с титульного листа к сетке карточек
+    function startProject() {
+        document.getElementById("welcome-screen").style.display = "none";
+        document.getElementById("main-grid").style.display = "block";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Функция открывает нужную страницу по её ID
+    function openPage(id) {
+        document.getElementById("main-grid").style.display = "none";
+        let pages = document.querySelectorAll(".page");
+        pages.forEach(p => p.style.display = "none");
+
+        const targetPage = document.getElementById(id);
+        if (targetPage) {
+            targetPage.style.display = "block";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    // Функция возвращает пользователя на главную страницу с сеткой
+    function goBack() {
+        let pages = document.querySelectorAll(".page");
+        pages.forEach(p => p.style.display = "none");
+        document.getElementById("main-grid").style.display = "block";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
